@@ -11,4 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
+      # sqlight builds the esqlite NIF, which needs rebar3.
+      - run: |
+          curl -sL https://github.com/erlang/rebar3/releases/latest/download/rebar3 -o /usr/local/bin/rebar3
+          chmod +x /usr/local/bin/rebar3
+          rebar3 --version
       - run: gleam test
