@@ -1,0 +1,12 @@
+.git
+.github
+build
+target
+data
+*.db
+*.db-shm
+*.db-wal
+Dockerfile
+compose.yml
+.env
+README.md

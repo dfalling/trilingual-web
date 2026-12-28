@@ -1,0 +1,22 @@
+# Deploy on your homelab (Docker Compose): `DEEPINFRA_API_KEY=... docker compose up -d`
+#
+# The app has no authentication; keep the published port on a trusted network
+# (loopback, LAN, or a tailnet). The default below binds to loopback only,
+# which pairs well with `tailscale serve` or an SSH tunnel.
+services:
+  trilingual:
+    image: ghcr.io/dfalling/trilingual-web:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Required: DeepInfra API token (https://deepinfra.com/dash/api_keys).
+      DEEPINFRA_API_KEY: ${DEEPINFRA_API_KEY:?set DEEPINFRA_API_KEY in the environment or .env}
+      # Optional overrides:
+      # MODEL: deepseek-ai/DeepSeek-V4-Flash
+      # DEEPINFRA_FALLBACK_MODELS: fallback-id-a,fallback-id-b
+      # DEEPINFRA_BASE_URL: https://api.deepinfra.com/v1/openai
+      # PORT: 8080
+    volumes:
+      - ./data:/data

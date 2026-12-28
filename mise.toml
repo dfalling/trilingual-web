@@ -1,0 +1,7 @@
+# Tool versions for this project, managed by mise (https://mise.jdx.dev).
+# Run `mise install` after cloning. CI installs the same versions via
+# jdx/mise-action, so local and CI builds can't drift.
+
+[tools]
+gleam = "1.19.2"
+erlang = "29.0.6"
