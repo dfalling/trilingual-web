@@ -77,7 +77,7 @@ public internet.
   American Spanish by default). Tap one to write in it; your text is
   translated into all the others. **+ Language** adds one; the × removes it
   (minimum two). Choices are remembered server-side, so they survive reloads.
-- **History:** every translation is saved in SQLite. Newest at the bottom.
+- **History:** every translation is saved in SQLite. Newest at the top.
   *reuse* puts the original text back in the composer to edit and resend;
   ✕ deletes one entry; *Clear history* (with a confirmation page) empties it.
 - **Errors:** if a translation fails — rejected key, rate limit, refusal,
