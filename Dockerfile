@@ -4,6 +4,8 @@ FROM ghcr.io/gleam-lang/gleam:v1.19.2-erlang-alpine AS build
 WORKDIR /app
 
 # Dependencies first so they cache across source changes.
+# gcc/musl-dev: the esqlite NIF (SQLite) compiles C during `gleam deps download`.
+RUN apk add --no-cache gcc musl-dev make
 COPY gleam.toml manifest.toml ./
 RUN gleam deps download
 
