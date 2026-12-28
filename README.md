@@ -61,6 +61,7 @@ push to `main` (tagged `latest`) and on `v*` tags.
 | `DEEPINFRA_FALLBACK_MODELS` | *(none)* | Comma-separated fallback model ids tried when the primary is at capacity. |
 | `DEEPINFRA_BASE_URL` | `https://api.deepinfra.com/v1/openai` | Any OpenAI-compatible chat-completions backend works. |
 | `PORT` | `8080` | HTTP port. |
+| `HOST` | `0.0.0.0` | Interface to bind. Inside a container keep the default — what stays reachable is the publish address's job (`127.0.0.1:8080:8080` in the compose file). |
 | `DATABASE` | `/data/trilingual.db` | SQLite file; mount a volume for it. |
 
 ### Exposure and trust
