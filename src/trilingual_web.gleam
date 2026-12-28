@@ -43,12 +43,14 @@ pub fn main() {
     fn(request: wisp.Request) { router.handle_request(request, context) }
     |> wisp_mist.handler(secret_key_base)
     |> mist.new
-    |> mist.bind("127.0.0.1")
+    |> mist.bind(bind_address())
     |> mist.port(port())
     |> mist.start
 
   io.println(
-    "trilingual-web listening on http://127.0.0.1:"
+    "trilingual-web listening on http://"
+    <> bind_address()
+    <> ":"
     <> int.to_string(port())
     <> " (model: "
     <> context.provider.model
@@ -83,6 +85,13 @@ fn fallbacks() -> List(String) {
       |> list.filter(fn(model) { model != "" })
     None -> []
   }
+}
+
+/// Interface the server binds. 0.0.0.0 inside a container — what stays
+/// reachable is the publish address's job (the compose file publishes on
+/// loopback only). Override with HOST.
+fn bind_address() -> String {
+  option.unwrap(env("HOST"), "0.0.0.0")
 }
 
 fn database_path() -> String {
