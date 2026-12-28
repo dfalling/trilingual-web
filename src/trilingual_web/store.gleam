@@ -178,7 +178,7 @@ pub fn insert_entry(
   }
 }
 
-/// The feed newest-last (chat order), most recent [limit] entries.
+/// The feed newest-first, the most recent [limit] entries.
 pub fn list_entries(
   connection: sqlight.Connection,
   limit: Int,
@@ -190,7 +190,6 @@ pub fn list_entries(
     with: [sqlight.int(limit)],
     expecting: entry_decoder(),
   )
-  |> result.map(list.reverse)
 }
 
 /// The one entry with [id], if it still exists.
