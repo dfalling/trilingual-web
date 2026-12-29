@@ -20,6 +20,9 @@ pub type Settings {
     languages: List(String),
     /// The language the user is currently writing in; always in [languages].
     source: String,
+    /// The composer's in-progress text, kept so button clicks elsewhere on
+    /// the page (language chips, reuse, delete) never lose what was typed.
+    draft: String,
   )
 }
 
@@ -48,7 +51,8 @@ pub fn init(connection: sqlight.Connection) -> Result(Nil, sqlight.Error) {
     CREATE TABLE IF NOT EXISTS settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       languages TEXT NOT NULL,
-      source TEXT NOT NULL
+      source TEXT NOT NULL,
+      draft TEXT NOT NULL DEFAULT ''
     );
     CREATE TABLE IF NOT EXISTS entries (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,9 +64,10 @@ pub fn init(connection: sqlight.Connection) -> Result(Nil, sqlight.Error) {
     ",
     on: connection,
   ))
+  migrate(connection)
   let assert [default_source, ..] = languages.default_codes
   sqlight.query(
-    "INSERT OR IGNORE INTO settings (id, languages, source) VALUES (?, ?, ?)",
+    "INSERT OR IGNORE INTO settings (id, languages, source, draft) VALUES (?, ?, ?, '')",
     on: connection,
     with: [
       sqlight.int(1),
@@ -72,6 +77,34 @@ pub fn init(connection: sqlight.Connection) -> Result(Nil, sqlight.Error) {
     expecting: decode.success(Nil),
   )
   |> result.replace(Nil)
+}
+
+/// Older databases predate the draft column; add it if missing.
+fn migrate(connection: sqlight.Connection) -> Nil {
+  let decoder = {
+    use name <- decode.field(0, decode.string)
+    decode.success(name)
+  }
+  let has_draft =
+    sqlight.query(
+      "SELECT name FROM pragma_table_info('settings') WHERE name = 'draft'",
+      on: connection,
+      with: [],
+      expecting: decoder,
+    )
+  case has_draft {
+    Ok([]) -> {
+      // Fresh databases already have the column from CREATE TABLE; this only
+      // runs for ones created before it existed.
+      let assert Ok(_) =
+        sqlight.exec(
+          "ALTER TABLE settings ADD COLUMN draft TEXT NOT NULL DEFAULT ''",
+          on: connection,
+        )
+      Nil
+    }
+    _ -> Nil
+  }
 }
 
 /// Runs [do] with a fresh connection, as every store call should.
@@ -90,17 +123,18 @@ pub fn get_settings(
   let decoder = {
     use stored <- decode.field(0, decode.string)
     use source <- decode.field(1, decode.string)
-    decode.success(#(stored, source))
+    use draft <- decode.field(2, decode.string)
+    decode.success(#(stored, source, draft))
   }
   use rows <- result.try(sqlight.query(
-    "SELECT languages, source FROM settings WHERE id = 1",
+    "SELECT languages, source, draft FROM settings WHERE id = 1",
     on: connection,
     with: [],
     expecting: decoder,
   ))
-  let #(stored, stored_source) = case rows {
+  let #(stored, stored_source, draft) = case rows {
     [row, ..] -> row
-    [] -> #("", "en")
+    [] -> #("", "en", "")
   }
   let parsed =
     stored
@@ -119,7 +153,7 @@ pub fn get_settings(
         [] -> "en"
       }
   }
-  Ok(Settings(languages: validated_languages, source: source))
+  Ok(Settings(languages: validated_languages, source: source, draft: draft))
 }
 
 pub fn set_settings(
@@ -133,6 +167,22 @@ pub fn set_settings(
       sqlight.text(string.join(settings.languages, ",")),
       sqlight.text(settings.source),
     ],
+    expecting: decode.success(Nil),
+  )
+  |> result.replace(Nil)
+}
+
+/// Saves the composer's in-progress text. Called with the text from every
+/// page submit (so button clicks never lose it) and with "" once a
+/// translation has landed.
+pub fn set_draft(
+  connection: sqlight.Connection,
+  draft: String,
+) -> Result(Nil, sqlight.Error) {
+  sqlight.query(
+    "UPDATE settings SET draft = ? WHERE id = 1",
+    on: connection,
+    with: [sqlight.text(draft)],
     expecting: decode.success(Nil),
   )
   |> result.replace(Nil)

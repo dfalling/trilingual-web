@@ -80,6 +80,10 @@ public internet.
 - **History:** every translation is saved in SQLite. Newest at the top.
   *reuse* puts the original text back in the composer to edit and resend;
   ✕ deletes one entry; *Clear history* (with a confirmation page) empties it.
+- **Your text follows you:** the whole page is one form, so switching
+  languages, adding one, reusing or deleting an entry all submit whatever is
+  in the composer; the server keeps it as a draft and renders it back. Close
+  the tab mid-thought and it's still there when you come back.
 - **Errors:** if a translation fails — rejected key, rate limit, refusal,
   overly long text — the page says so and puts your text back in the composer,
   so nothing you typed is lost.

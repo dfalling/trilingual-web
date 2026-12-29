@@ -191,6 +191,29 @@ pub fn catalog_codes_are_unique_test() {
   |> should.equal(list.length(list.unique(codes)))
 }
 
+// --- Intents ----------------------------------------------------------------
+
+import trilingual_web/router
+
+pub fn parse_intent_reads_button_values_test() {
+  router.parse_intent("") |> should.equal(router.Translate)
+  router.parse_intent("translate") |> should.equal(router.Translate)
+  router.parse_intent("source:fr") |> should.equal(router.Source("fr"))
+  router.parse_intent("remove:es-419") |> should.equal(router.Remove("es-419"))
+  router.parse_intent("add") |> should.equal(router.Add)
+  router.parse_intent("delete:12") |> should.equal(router.DeleteEntry(12))
+  router.parse_intent("reuse:7") |> should.equal(router.Reuse(7))
+  router.parse_intent("clear-history") |> should.equal(router.ClearHistory)
+}
+
+pub fn parse_intent_falls_back_to_translate_test() {
+  // Stale pages and hand-crafted POSTs land on the default action rather
+  // than crashing or mutating something unexpected.
+  router.parse_intent("nonsense") |> should.equal(router.Translate)
+  router.parse_intent("delete:not-a-number") |> should.equal(router.Translate)
+  router.parse_intent("source:") |> should.equal(router.Translate)
+}
+
 // --- Helpers ----------------------------------------------------------------
 
 import gleam/string
